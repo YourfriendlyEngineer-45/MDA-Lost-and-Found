@@ -61,7 +61,8 @@ public class SimpleLostAndFound {
     }
 
     static void handleItems(HttpExchange ex) throws IOException {
-        if (!ex.getRequestMethod().equalsIgnoreCase("GET")) {
+        String method = ex.getRequestMethod();
+        if (!method.equalsIgnoreCase("GET") && !method.equalsIgnoreCase("HEAD")) {
             send(ex, 405, "Method Not Allowed", "text/plain");
             return;
         }
@@ -260,12 +261,24 @@ public class SimpleLostAndFound {
         byte[] b = text.getBytes(StandardCharsets.UTF_8);
         ex.getResponseHeaders().set("Content-Type", ct + "; charset=UTF-8");
         ex.getResponseHeaders().set("Access-Control-Allow-Origin", "*");
+        if (ex.getRequestMethod().equalsIgnoreCase("HEAD")) {
+            ex.getResponseHeaders().set("Content-Length", Integer.toString(b.length));
+            ex.sendResponseHeaders(code, -1);
+            ex.getResponseBody().close();
+            return;
+        }
         ex.sendResponseHeaders(code, b.length);
         try (OutputStream os = ex.getResponseBody()) { os.write(b); }
     }
 
     static void sendBytes(HttpExchange ex, int code, byte[] b, String ct) throws IOException {
         ex.getResponseHeaders().set("Content-Type", ct);
+        if (ex.getRequestMethod().equalsIgnoreCase("HEAD")) {
+            ex.getResponseHeaders().set("Content-Length", Integer.toString(b.length));
+            ex.sendResponseHeaders(code, -1);
+            ex.getResponseBody().close();
+            return;
+        }
         ex.sendResponseHeaders(code, b.length);
         try (OutputStream os = ex.getResponseBody()) { os.write(b); }
     }
