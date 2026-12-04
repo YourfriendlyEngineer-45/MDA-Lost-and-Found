@@ -10,6 +10,32 @@ function escapeHTML(value) {
   })[ch]);
 }
 
+// Accept familiar 12-hour times in the form "1:30 PM" (or "1 PM"),
+// and convert them to the 24-hour value expected by the existing API.
+function parseTimeInput(value) {
+  if (!value) return "";
+  let match = value.trim().match(/^(1[0-2]|0?[1-9])(?::([0-5][0-9]))?\s*([ap])\.?m\.?$/i);
+  if (!match) return null;
+  let hour = Number(match[1]) % 12;
+  if (match[3].toLowerCase() === "p") hour += 12;
+  return String(hour).padStart(2, "0") + ":" + (match[2] || "00");
+}
+function displayTime(value) {
+  if (!value) return "";
+  let match = String(value).trim().match(/^([01]?[0-9]|2[0-3]):([0-5][0-9])$/);
+  if (match) {
+    let hour = Number(match[1]);
+    let suffix = hour >= 12 ? "PM" : "AM";
+    hour = hour % 12 || 12;
+    return hour + ":" + match[2] + " " + suffix;
+  }
+  return String(value);
+}
+
+const timeInput = document.getElementById("newTime");
+timeInput.type = "text";
+timeInput.placeholder = "e.g. 1:30 PM";
+
 document.getElementById("newImage").addEventListener("change", function(e) {
   let file = e.target.files[0];
   if (!file) { newImageData = ""; return; }
@@ -118,11 +144,12 @@ async function addItem() {
   let category = document.getElementById("newCat").value;
   let desc = document.getElementById("newDesc").value.trim();
   let date = document.getElementById("newDate").value;
-  let time = document.getElementById("newTime").value;
+  let time = parseTimeInput(document.getElementById("newTime").value.trim());
   let location = document.getElementById("newLocation").value.trim();
   if (!name || !desc || !date) { alert("Fill all required fields"); return; }
   if (!isLettersOnly(name)) { alert("Item Name can't have numbers."); return; }
   if (isFutureDate(date)) { alert("Date Found cannot be in the future."); return; }
+  if (time === null) { alert("Enter time like 1:30 PM or 1 PM."); return; }
   let payload = { role: currentRole, name: name, category: category, desc: desc, date: date, time: time, location: location, imageData: newImageData || name.toUpperCase() };
   try {
     let res = await fetch("/api/add", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
@@ -190,7 +217,7 @@ function rowHTML(it) {
     : '<div class="photo">PHOTO<b>' + escapeHTML(photoVal) + '</b>Proof</div>';
   let badge = it.claimed ? '<span class="badge claimed">CLAIMED</span>' : '<span class="badge">UNCLAIMED</span>';
   let action = it.claimed ? '<span style="color:#777">Claimed</span>' : '<button class="claim-btn" onclick="claimItem(' + Number(it.id) + ')">Claim</button>';
-  let timeVal = it.time || it.timeObserved || it.timeFound || "";
+  let timeVal = displayTime(it.time || it.timeObserved || it.timeFound || "");
   let locVal = it.location || it.exactLocation || "";
   let claimedByVal = it.claimedBy ? it.claimedBy + (it.claimantRole ? " (" + it.claimantRole + ")" : "") : (it.claimed ? "Not recorded" : "Not yet claimed");
   return '<tr><td>' + photoHTML + '</td><td><b>' + escapeHTML(it.name) + '</b></td><td>' + escapeHTML(it.category) + '</td><td>' + escapeHTML(it.desc || it.description) + '</td><td>' + escapeHTML(it.date || it.dateFound) + '</td><td>' + escapeHTML(timeVal) + '</td><td>' + escapeHTML(locVal) + '</td><td>' + escapeHTML(claimedByVal) + '</td><td>' + badge + '</td><td>' + action + '</td></tr>';
