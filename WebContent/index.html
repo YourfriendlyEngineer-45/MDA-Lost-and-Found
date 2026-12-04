@@ -59,7 +59,7 @@ document.addEventListener("click", function(event) {
 </div>
 <div class="add-box" id="addBox">
 <h3>Add Lost Item</h3>
-<label>Item Name</label><input id="newName" placeholder="Item Name" pattern="[A-Za-z ]+" inputmode="text">
+<label>Item Name</label><input id="newName" placeholder="Item Name" pattern="[A-Za-z0-9 ]+" inputmode="text">
 <label>Category</label><select id="newCat"><option>Personal Belongings</option><option>Electronics</option><option>School Supplies</option></select>
 <label>Description</label><input id="newDesc">
 <label>Date Found</label><input id="newDate" type="date">
@@ -80,5 +80,33 @@ document.addEventListener("click", function(event) {
 </div>
 <div class="footer">MONLIMAR DEVELOPMENT ACADEMY INC<br>Lost and Found - Photo stays as Proof of Evidence and History</div>
 <script src="js/app.js"></script>
+<script>
+// Keep Item Name letters-and-spaces validation for login names, while allowing digits in item names.
+(function() {
+  const itemNameInput = document.getElementById("newName");
+  itemNameInput.addEventListener("input", function(event) {
+    event.stopImmediatePropagation();
+    const previousValue = this.value;
+    const cursor = this.selectionStart;
+    this.value = previousValue.replace(/[^A-Za-z0-9 ]/g, "");
+    const position = Math.min(cursor, this.value.length);
+    this.setSelectionRange(position, position);
+  }, true);
+
+  const originalAddItem = window.addItem;
+  window.addItem = function() {
+    const originalNameValidator = window.isLettersOnly;
+    window.isLettersOnly = function(value) {
+      if (value === itemNameInput.value.trim()) return /^[A-Za-z0-9 ]+$/.test(value);
+      return originalNameValidator(value);
+    };
+    try {
+      return originalAddItem.apply(this, arguments);
+    } finally {
+      window.isLettersOnly = originalNameValidator;
+    }
+  };
+})();
+</script>
 </body>
 </html>

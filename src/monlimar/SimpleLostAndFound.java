@@ -131,7 +131,7 @@ public class SimpleLostAndFound {
         String location = p.getOrDefault("location", p.getOrDefault("exactLocation", "")).trim();
         String imageData = p.getOrDefault("imageData", p.getOrDefault("photo", "")).trim();
         if (name.isEmpty()) { send(ex, 400, error("Name required"), "application/json"); return; }
-        if (!name.matches("[A-Za-z ]+")) { send(ex, 400, error("Item Name can't have numbers"), "application/json"); return; }
+        if (!name.matches("[A-Za-z0-9 ]+")) { send(ex, 400, error("Item Name may contain only letters, numbers, and spaces"), "application/json"); return; }
         if (desc.isEmpty()) { send(ex, 400, error("Description required"), "application/json"); return; }
         if (date.isEmpty()) { send(ex, 400, error("Date Found required"), "application/json"); return; }
         if (category.isEmpty()) category = "Personal Belongings";
