@@ -192,7 +192,7 @@ function rowHTML(it) {
   let action = it.claimed ? '<span style="color:#777">Claimed</span>' : '<button class="claim-btn" onclick="claimItem(' + Number(it.id) + ')">Claim</button>';
   let timeVal = it.time || it.timeObserved || it.timeFound || "";
   let locVal = it.location || it.exactLocation || "";
-  let claimedByVal = it.claimedBy || (it.claimed ? "Not recorded" : "Not yet claimed");
+  let claimedByVal = it.claimedBy ? it.claimedBy + (it.claimantRole ? " (" + it.claimantRole + ")" : "") : (it.claimed ? "Not recorded" : "Not yet claimed");
   return '<tr><td>' + photoHTML + '</td><td><b>' + escapeHTML(it.name) + '</b></td><td>' + escapeHTML(it.category) + '</td><td>' + escapeHTML(it.desc || it.description) + '</td><td>' + escapeHTML(it.date || it.dateFound) + '</td><td>' + escapeHTML(timeVal) + '</td><td>' + escapeHTML(locVal) + '</td><td>' + escapeHTML(claimedByVal) + '</td><td>' + badge + '</td><td>' + action + '</td></tr>';
 }
 function render() {
