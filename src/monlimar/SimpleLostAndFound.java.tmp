@@ -1,0 +1,1 @@
+        if (!name.matches("[A-Za-z0-9 ]+")) { send(ex, 400, error("Item Name can't contain symbols"), "application/json"); return; }
