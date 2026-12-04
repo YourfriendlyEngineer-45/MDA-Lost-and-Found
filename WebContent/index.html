@@ -43,7 +43,7 @@ document.addEventListener("click", function(event) {
 <label>Name</label>
 <input id="name" placeholder="Enter Name" pattern="[A-Za-z ]+" inputmode="text" autocomplete="off">
 <label>ID</label>
-<input id="studentId" placeholder="Enter ID" pattern="[0-9]+" inputmode="numeric" autocomplete="off">
+<input id="studentId" type="text" placeholder="Enter ID" pattern="[0-9]*" inputmode="numeric" autocomplete="off" onbeforeinput="if (event.inputType === 'insertText' && event.data && /[^0-9]/.test(event.data)) event.preventDefault()">
 <div class="login-row"><button class="btn" onclick="login()">Log-in</button><button class="btn btn-light" onclick="clearLogin()">Clear</button></div>
 <div class="note">This portal was designed for students and employees of Monlimar Development Academy Inc.<br>Use your Name and ID to log in to Lost and Found.</div>
 </div>
