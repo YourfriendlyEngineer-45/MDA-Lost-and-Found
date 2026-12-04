@@ -45,17 +45,19 @@
 <label>Category</label><select id="newCat"><option>Personal Belongings</option><option>Electronics</option><option>School Supplies</option></select>
 <label>Description</label><input id="newDesc">
 <label>Date Found</label><input id="newDate" type="date">
+<label>Time Observed</label><input id="newTime" type="time">
+<label>Exact Location</label><input id="newLocation" placeholder="Ex: Room 201, near door">
 <label>Photo - Proof</label>
 <input id="newImage" type="file" accept="image/*">
 <div class="login-row"><button class="btn" onclick="addItem()">Save Item</button><button class="btn btn-gray" onclick="toggleAdd()">Cancel</button></div>
 </div>
 <div class="section">
 <div class="section-head">Unclaimed Items <span>Top - Not Yet Claimed</span></div>
-<div class="table-wrap"><table><thead><tr><th>Photo</th><th>Item</th><th>Category</th><th>Description</th><th>Date Found</th><th>Status</th><th>Action</th></tr></thead><tbody id="unclaimedBody"></tbody></table></div>
+<div class="table-wrap"><table><thead><tr><th>Photo</th><th>Item</th><th>Category</th><th>Description</th><th>Date Found</th><th>Time</th><th>Location</th><th>Claimed By</th><th>Status</th><th>Action</th></tr></thead><tbody id="unclaimedBody"></tbody></table></div>
 </div>
 <div class="section">
 <div class="section-head">Claimed Items - History <span>Bottom - Already Claimed - Photo Stays as Proof</span></div>
-<div class="table-wrap"><table><thead><tr><th>Photo</th><th>Item</th><th>Category</th><th>Description</th><th>Date Found</th><th>Status</th><th>Action</th></tr></thead><tbody id="claimedBody"></tbody></table></div>
+<div class="table-wrap"><table><thead><tr><th>Photo</th><th>Item</th><th>Category</th><th>Description</th><th>Date Found</th><th>Time</th><th>Location</th><th>Claimed By</th><th>Status</th><th>Action</th></tr></thead><tbody id="claimedBody"></tbody></table></div>
 </div>
 </div>
 <div class="footer">MONLIMAR DEVELOPMENT ACADEMY INC<br>Lost and Found - Photo stays as Proof of Evidence and History</div>

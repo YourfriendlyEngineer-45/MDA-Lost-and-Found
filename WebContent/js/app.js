@@ -53,8 +53,8 @@ async function fetchItems() {
   } catch (e) {
     if (items.length === 0) {
       items = [
-        { id: 1, name: "Aquaflask", category: "Personal Belongings", desc: "Blue bottle with name tag Mike", date: "2026-11-18", claimed: false, photo: "AQUAFLASK", imageData: "AQUAFLASK" },
-        { id: 2, name: "Scientific Calculator", category: "Electronics", desc: "Black Casio near JHS building", date: "2026-11-19", claimed: true, photo: "CALCULATOR", imageData: "CALCULATOR" }
+        { id: 1, name: "Aquaflask", category: "Personal Belongings", desc: "Blue bottle with name tag Mike", date: "2026-11-18", time: "10:30", location: "Room 201, near door", claimed: false, claimedBy: "", photo: "AQUAFLASK", imageData: "AQUAFLASK" },
+        { id: 2, name: "Scientific Calculator", category: "Electronics", desc: "Black Casio near JHS building", date: "2026-11-19", time: "14:15", location: "JHS building", claimed: true, claimedBy: "Juan", photo: "CALCULATOR", imageData: "CALCULATOR" }
       ];
     }
   }
@@ -105,10 +105,12 @@ async function addItem() {
   let cat = document.getElementById("newCat").value;
   let desc = document.getElementById("newDesc").value.trim();
   let date = document.getElementById("newDate").value;
+  let time = document.getElementById("newTime") ? document.getElementById("newTime").value : "";
+  let location = document.getElementById("newLocation") ? document.getElementById("newLocation").value.trim() : "";
   if (!name || !desc || !date) { alert("Fill all fields"); return; }
   if (!isLettersOnly(name)) { alert("Item Name can't have numbers."); return; }
   if (isFutureDate(date)) { alert("Date Found cannot be in the future."); return; }
-  let payload = { role: currentRole, name: name, category: cat, desc: desc, date: date, imageData: newImageData || name.toUpperCase() };
+  let payload = { role: currentRole, name: name, category: cat, desc: desc, date: date, time: time, location: location, claimedBy: "", imageData: newImageData || name.toUpperCase() };
   try {
     let res = await fetch("/api/add", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
     if (res.status === 400 || res.status === 403) {
@@ -120,7 +122,7 @@ async function addItem() {
     if (!res.ok) throw new Error("Add failed");
   } catch (e) {
     if (e instanceof TypeError) {
-      items.unshift({ id: Date.now(), name: name, category: cat, desc: desc, date: date, claimed: false, photo: newImageData || name.toUpperCase(), imageData: newImageData || name.toUpperCase() });
+      items.unshift({ id: Date.now(), name: name, category: cat, desc: desc, date: date, time: time, location: location, claimed: false, claimedBy: "", photo: newImageData || name.toUpperCase(), imageData: newImageData || name.toUpperCase() });
     } else if (e.message === "Add failed") {
       return;
     } else {
@@ -130,15 +132,19 @@ async function addItem() {
   document.getElementById("newName").value = "";
   document.getElementById("newDesc").value = "";
   document.getElementById("newDate").value = "";
+  if (document.getElementById("newTime")) document.getElementById("newTime").value = "";
+  if (document.getElementById("newLocation")) document.getElementById("newLocation").value = "";
   document.getElementById("newImage").value = "";
   newImageData = "";
   document.getElementById("addBox").style.display = "none";
   await fetchItems();
 }
 async function claimItem(id) {
-  try { await fetch("/api/claim", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: id }) }); } catch (e) {}
+  let claimer = "";
+  try { claimer = sessionStorage.getItem("mda_name") || ""; } catch(e) {}
+  try { await fetch("/api/claim", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: id, claimedBy: claimer }) }); } catch (e) {}
   let it = items.find(x => x.id === id);
-  if (it) { it.claimed = true; }
+  if (it) { it.claimed = true; it.claimedBy = claimer; }
   render();
   fetchItems();
 }
@@ -147,19 +153,22 @@ function rowHTML(it) {
   let photoHTML = photoVal && photoVal.startsWith("data:image") ? '<img src="' + photoVal + '" style="width:86px;height:86px;object-fit:cover;border:1px solid #999">' : '<div class="photo">PHOTO<b>' + photoVal + '</b>Proof</div>';
   let badge = it.claimed ? '<span class="badge claimed">CLAIMED</span>' : '<span class="badge">UNCLAIMED</span>';
   let action = it.claimed ? '<span style="color:#777">Claimed</span>' : '<button class="claim-btn" onclick="claimItem(' + it.id + ')">Claim</button>';
-  return '<tr><td>' + photoHTML + '</td><td><b>' + it.name + '</b></td><td>' + it.category + '</td><td>' + it.desc + '</td><td>' + it.date + '</td><td>' + badge + '</td><td>' + action + '</td></tr>';
+  let timeVal = it.time || it.timeObserved || it.timeFound || "";
+  let locVal = it.location || it.exactLocation || "";
+  let claimedByVal = it.claimedBy || (it.claimed ? "" : "Not yet claimed");
+  return '<tr><td>' + photoHTML + '</td><td><b>' + it.name + '</b></td><td>' + it.category + '</td><td>' + it.desc + '</td><td>' + it.date + '</td><td>' + timeVal + '</td><td>' + locVal + '</td><td>' + claimedByVal + '</td><td>' + badge + '</td><td>' + action + '</td></tr>';
 }
 function render() {
   let q = document.getElementById("search").value.toLowerCase();
   let cat = document.getElementById("filterCat").value;
   let filtered = items.filter(it => {
-    let okQ = !q || (it.name.toLowerCase().includes(q) || (it.desc || "").toLowerCase().includes(q));
+    let okQ = !q || (it.name.toLowerCase().includes(q) || (it.desc || "").toLowerCase().includes(q) || (it.location || "").toLowerCase().includes(q));
     let okC = !cat || it.category === cat;
     return okQ && okC;
   });
   let unclaimed = filtered.filter(x => !x.claimed).sort((a, b) => b.date.localeCompare(a.date));
   let claimed = filtered.filter(x => x.claimed).sort((a, b) => b.date.localeCompare(a.date));
-  document.getElementById("unclaimedBody").innerHTML = unclaimed.length ? unclaimed.map(rowHTML).join("") : '<tr><td colspan="7">No unclaimed items.</td></tr>';
-  document.getElementById("claimedBody").innerHTML = claimed.length ? claimed.map(rowHTML).join("") : '<tr><td colspan="7">No claimed items yet. History will show here.</td></tr>';
+  document.getElementById("unclaimedBody").innerHTML = unclaimed.length ? unclaimed.map(rowHTML).join("") : '<tr><td colspan="10">No unclaimed items.</td></tr>';
+  document.getElementById("claimedBody").innerHTML = claimed.length ? claimed.map(rowHTML).join("") : '<tr><td colspan="10">No claimed items yet. History will show here.</td></tr>';
 }
 restoreSession();
