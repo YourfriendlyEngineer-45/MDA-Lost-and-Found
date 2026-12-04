@@ -1,0 +1,31 @@
+# Java
+bin/
+out/
+target/
+build/
+*.class
+*.jar
+*.war
+.classpath
+.project
+.settings/
+.idea/
+*.iml
+
+# JS / Web
+node_modules/
+dist/
+.cache/
+*.log
+*.tmp
+
+# Bash / Termux trash
+*.bin
+*.bak
+*.swp
+
+# OS
+.DS_Store
+Thumbs.db
+.vscode/
+.env
