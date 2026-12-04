@@ -5,6 +5,24 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Monlimar Development Academy Inc - Lost and Found</title>
 <link rel="stylesheet" href="css/style.css">
+<script>
+try {
+  if (sessionStorage.getItem("mda_logged_in") === "1" && sessionStorage.getItem("mda_name") && sessionStorage.getItem("mda_id")) {
+    document.documentElement.classList.add("session-restored");
+  }
+} catch (e) { }
+// Remove the early-restore override before the existing logout handler changes views.
+document.addEventListener("click", function(event) {
+  let button = event.target.closest && event.target.closest("button");
+  if (button && button.getAttribute("onclick") === "logout()") {
+    document.documentElement.classList.remove("session-restored");
+  }
+}, true);
+</script>
+<style>
+.session-restored #loginView { display: none !important; }
+.session-restored #appView { display: block !important; }
+</style>
 </head>
 <body>
 <div class="header">
