@@ -38,6 +38,7 @@ public class SimpleLostAndFound {
         server.createContext("/api/login", SimpleLostAndFound::handleLogin);
         server.createContext("/api/add", SimpleLostAndFound::handleAdd);
         server.createContext("/api/claim", SimpleLostAndFound::handleClaim);
+        server.createContext("/cron", SimpleLostAndFound::handleCron);
         server.setExecutor(null);
         server.start();
         System.out.println("Monlimar Lost and Found running at http://localhost:" + port);
@@ -58,6 +59,10 @@ public class SimpleLostAndFound {
         if (path.endsWith(".jpg") || path.endsWith(".jpeg")) ct = "image/jpeg";
         if (path.endsWith(".png")) ct = "image/png";
         sendBytes(ex, 200, bytes, ct);
+    }
+
+    static void handleCron(HttpExchange ex) throws IOException {
+        send(ex, 200, "OK", "text/plain");
     }
 
     static void handleItems(HttpExchange ex) throws IOException {
