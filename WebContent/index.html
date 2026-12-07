@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Monlimar Development Academy Inc - Lost and Found</title>
+<title>Monlimar Development Academy Inc - Parcel Custody</title>
 <link rel="stylesheet" href="css/style.css">
 <script>
 try {
@@ -26,26 +26,26 @@ document.addEventListener("click", function(event) {
 </head>
 <body>
 <div class="header">
-<img src="logo.jpg" alt="Monlimar Logo">
+<div style="width:48px;height:48px;background:#ffffff;color:#1e40af;display:flex;align-items:center;justify-content:center;font-weight:bold;border-radius:8px;">PC</div>
 <div>
-<h1>MDA</h1>
-<div class="sub">MONLIMAR DEVELOPMENT ACADEMY INC</div>
+<h1>Parcel Custody</h1>
+<div class="sub">CONDO PARCEL CUSTODY</div>
 </div>
-<div class="header-right"><b>Lost and Found Access Module</b><br>Log-in</div>
+<div class="header-right"><b>Parcel Custody Access Module</b><br>Log-in</div>
 </div>
-<div class="strip">Students Access Module - Lost and Found</div>
+<div class="strip">Condo Access Module - Parcel Custody</div>
 <div class="wrap" id="loginView">
 <div class="login-box">
 <div class="login-head">User Authentication</div>
 <div class="login-body">
 <label>Role</label>
-<select id="role"><option value="Student">Student</option><option value="Employee">Employee</option></select>
+<select id="role"><option value="Guard">Guard</option><option value="Resident">Resident</option><option value="Admin">Admin</option></select>
 <label>Name</label>
 <input id="name" placeholder="Enter Name" pattern="[A-Za-z ]+" inputmode="text" autocomplete="off">
 <label>ID</label>
 <input id="studentId" type="text" placeholder="Enter ID" pattern="[0-9]*" inputmode="numeric" autocomplete="off" onbeforeinput="if (event.inputType === 'insertText' && event.data && /[^0-9]/.test(event.data)) event.preventDefault()">
 <div class="login-row"><button class="btn" onclick="login()">Log-in</button><button class="btn btn-light" onclick="clearLogin()">Clear</button></div>
-<div class="note">This portal was designed for students and employees of Monlimar Development Academy Inc.<br>Use your Name and ID to log in to Lost and Found.</div>
+<div class="note">This portal is for condo guards and residents.<br>Use your Name and ID to log in to Parcel Custody.</div>
 </div>
 </div>
 </div>
@@ -58,11 +58,11 @@ document.addEventListener("click", function(event) {
 <button class="btn btn-gray" onclick="logout()">Logout</button>
 </div>
 <div class="add-box" id="addBox">
-<h3>Add Lost Item</h3>
-<label>Item Name</label><input id="newName" placeholder="Item Name" pattern="[A-Za-z0-9 ]+" inputmode="text">
+<h3>Add Parcel</h3>
+<label>Item Name</label><input id="newName" placeholder="Item Name" pattern="[A-Za-z0-9 /.()#-]+" inputmode="text">
 <label>Category</label><select id="newCat"><option>Personal Belongings</option><option>Electronics</option><option>School Supplies</option></select>
 <label>Description</label><input id="newDesc">
-<label>Date Found</label><input id="newDate" type="date">
+<label>Date Received</label><input id="newDate" type="date">
 <label>Time Observed</label><input id="newTime" type="time">
 <label>Exact Location</label><input id="newLocation" placeholder="Ex: Room 201, near door">
 <label>Photo - Proof</label>
@@ -70,15 +70,15 @@ document.addEventListener("click", function(event) {
 <div class="login-row"><button class="btn" onclick="addItem()">Save Item</button><button class="btn btn-gray" onclick="toggleAdd()">Cancel</button></div>
 </div>
 <div class="section">
-<div class="section-head">Unclaimed Items <span>Top - Not Yet Claimed</span></div>
-<div class="table-wrap"><table><thead><tr><th>Photo</th><th>Item</th><th>Category</th><th>Description</th><th>Date Found</th><th>Time</th><th>Location</th><th>Claimed By</th><th>Status</th><th>Action</th></tr></thead><tbody id="unclaimedBody"></tbody></table></div>
+<div class="section-head">Parcels in Lobby <span>Top - Not Yet Claimed</span></div>
+<div class="table-wrap"><table><thead><tr><th>Photo</th><th>Item</th><th>Category</th><th>Description</th><th>Date Received</th><th>Time</th><th>Location</th><th>Released To</th><th>Status</th><th>Action</th></tr></thead><tbody id="unclaimedBody"></tbody></table></div>
 </div>
 <div class="section">
-<div class="section-head">Claimed Items - History <span>Bottom - Already Claimed - Photo Stays as Proof</span></div>
-<div class="table-wrap"><table><thead><tr><th>Photo</th><th>Item</th><th>Category</th><th>Description</th><th>Date Found</th><th>Time</th><th>Location</th><th>Claimed By</th><th>Status</th><th>Action</th></tr></thead><tbody id="claimedBody"></tbody></table></div>
+<div class="section-head">Released Parcels - History <span>Bottom - Already Claimed - Photo Stays as Proof</span></div>
+<div class="table-wrap"><table><thead><tr><th>Photo</th><th>Item</th><th>Category</th><th>Description</th><th>Date Received</th><th>Time</th><th>Location</th><th>Released To</th><th>Status</th><th>Action</th></tr></thead><tbody id="claimedBody"></tbody></table></div>
 </div>
 </div>
-<div class="footer">MONLIMAR DEVELOPMENT ACADEMY INC<br>Lost and Found - Photo stays as Proof of Evidence and History</div>
+<div class="footer">CONDO PARCEL CUSTODY<br>Parcel Custody - Photo stays as Proof of Evidence and History</div>
 <script src="js/app.js"></script>
 <script>
 // Keep Item Name letters-and-spaces validation for login names, while allowing digits in item names.
@@ -88,7 +88,7 @@ document.addEventListener("click", function(event) {
     event.stopImmediatePropagation();
     const previousValue = this.value;
     const cursor = this.selectionStart;
-    this.value = previousValue.replace(/[^A-Za-z0-9 ]/g, "");
+    this.value = previousValue.replace(/[^A-Za-z0-9 /.()#-]/g, "");
     const position = Math.min(cursor, this.value.length);
     this.setSelectionRange(position, position);
   }, true);
@@ -97,7 +97,7 @@ document.addEventListener("click", function(event) {
   window.addItem = function() {
     const originalNameValidator = window.isLettersOnly;
     window.isLettersOnly = function(value) {
-      if (value === itemNameInput.value.trim()) return /^[A-Za-z0-9 ]+$/.test(value);
+      if (value === itemNameInput.value.trim()) return /^[A-Za-z0-9 /.()#-]+$/.test(value);
       return originalNameValidator(value);
     };
     try {

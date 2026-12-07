@@ -32,7 +32,7 @@ document.getElementById("newImage").addEventListener("change", function(e) {
 });
 document.getElementById("name").addEventListener("input", function(e) { e.target.value = e.target.value.replace(/[^A-Za-z ]/g, ""); });
 document.getElementById("studentId").addEventListener("input", function(e) { e.target.value = e.target.value.replace(/[^0-9]/g, ""); });
-document.getElementById("newName").addEventListener("input", function(e) { e.target.value = e.target.value.replace(/[^A-Za-z ]/g, ""); });
+document.getElementById("newName").addEventListener("input", function(e) { e.target.value = e.target.value.replace(/[^A-Za-z0-9 /.()#-]/g, ""); });
 
 function saveSession(role, name, id) {
   try {

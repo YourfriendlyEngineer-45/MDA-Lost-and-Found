@@ -71,3 +71,21 @@ td img{width:86px;height:86px;object-fit:cover;border:1px solid #999;display:blo
   .photo,.photo img,td img{width:56px;height:56px}
   td,th{padding:6px;font-size:11px}
 }
+
+/* Parcel Custody GUI */ body { background: #ffffff !important; color: #111111 !important; } .strip, .header-right, .section-head { background: #1e40af !important; color: #ffffff !important; } .footer { background: #111111 !important; color: #ffffff !important; } table th { background: #1e40af !important; color: #ffffff !important; }
+
+/* Parcel Custody GUI Full */
+body { background: #ffffff !important; }
+.header { background: #1e40af !important; }
+.strip { background: #e0e7ff !important; color: #1e40af !important; }
+.login-box { background: #ffffff !important; color: #111111 !important; border: 1px solid #d1d5db !important; }
+.login-head { background: #1e40af !important; color: #ffffff !important; }
+.login-body input, .login-body select, #newImage { background: #ffffff !important; }
+.btn, .claim-btn { background: #1e40af !important; border-color: #1e40af !important; color: #ffffff !important; }
+.btn-light { background: #ffffff !important; color: #1e40af !important; border-color: #1e40af !important; }
+.note { color: #4b5563 !important; }
+.section-head { background: #1e40af !important; }
+th { background: #1e40af !important; color: #ffffff !important; }
+.badge { border-color: #1e40af !important; color: #1e40af !important; }
+.add-box h3 { color: #1e40af !important; }
+.footer { background: #111111 !important; color: #ffffff !important; }
